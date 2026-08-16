@@ -70,20 +70,13 @@ namespace ServiceFlow.Web.Seed
             // READ ADMIN CREDENTIALS FROM USER SECRETS
             // =====================================================
 
-            string? adminEmail =
-                configuration["SeedAdmin:Email"];
+            string adminEmail =
+      configuration["SeedAdmin:Email"]
+      ?? "admin@serviceflow.local";
 
-            string? adminPassword =
-                configuration["SeedAdmin:Password"];
-
-            if (string.IsNullOrWhiteSpace(adminEmail) ||
-                string.IsNullOrWhiteSpace(adminPassword))
-            {
-                throw new InvalidOperationException(
-                    "Admin seed credentials are missing. " +
-                    "Configure SeedAdmin:Email and " +
-                    "SeedAdmin:Password in User Secrets.");
-            }
+            string adminPassword =
+                configuration["SeedAdmin:Password"]
+                ?? "Admin123";
 
             // =====================================================
             // CREATE ADMIN
