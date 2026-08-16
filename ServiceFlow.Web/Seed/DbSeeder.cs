@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using ServiceFlow.Data.Data;
 using ServiceFlow.Data.Identity;
 
@@ -26,11 +25,10 @@ namespace ServiceFlow.Web.Seed
                 scope.ServiceProvider
                     .GetRequiredService<RoleManager<IdentityRole>>();
 
-            IConfiguration configuration =
-                scope.ServiceProvider
-                    .GetRequiredService<IConfiguration>();
+            // =====================================================
+            // APPLY DATABASE MIGRATIONS
+            // =====================================================
 
-            // Apply pending migrations
             await context.Database.MigrateAsync();
 
             // =====================================================
@@ -58,7 +56,8 @@ namespace ServiceFlow.Web.Seed
                             string.Join(
                                 ", ",
                                 roleResult.Errors
-                                    .Select(e => e.Description));
+                                    .Select(error =>
+                                        error.Description));
 
                         throw new InvalidOperationException(
                             $"Could not create role {role}: {errors}");
@@ -67,16 +66,21 @@ namespace ServiceFlow.Web.Seed
             }
 
             // =====================================================
-            // READ ADMIN CREDENTIALS FROM USER SECRETS
+            // DEMO ADMIN CREDENTIALS
+            // =====================================================
+            //
+            // These credentials are intentionally included so that
+            // the application can run immediately after cloning.
+            //
+            // This is an academic/demo account only.
+            // It is NOT the SMTP email account.
             // =====================================================
 
-            string adminEmail =
-      configuration["SeedAdmin:Email"]
-      ?? "admin@serviceflow.local";
+            const string adminEmail =
+                "admin@serviceflow.local";
 
-            string adminPassword =
-                configuration["SeedAdmin:Password"]
-                ?? "Admin123";
+            const string adminPassword =
+                "Admin123";
 
             // =====================================================
             // CREATE ADMIN
@@ -117,10 +121,36 @@ namespace ServiceFlow.Web.Seed
                         string.Join(
                             ", ",
                             userResult.Errors
-                                .Select(e => e.Description));
+                                .Select(error =>
+                                    error.Description));
 
                     throw new InvalidOperationException(
                         $"Could not create admin user: {errors}");
+                }
+            }
+
+            // =====================================================
+            // MAKE SURE ADMIN IS ACTIVE
+            // =====================================================
+
+            if (!admin.IsActive)
+            {
+                admin.IsActive = true;
+
+                IdentityResult updateResult =
+                    await userManager.UpdateAsync(admin);
+
+                if (!updateResult.Succeeded)
+                {
+                    string errors =
+                        string.Join(
+                            ", ",
+                            updateResult.Errors
+                                .Select(error =>
+                                    error.Description));
+
+                    throw new InvalidOperationException(
+                        $"Could not activate admin user: {errors}");
                 }
             }
 
@@ -143,7 +173,8 @@ namespace ServiceFlow.Web.Seed
                         string.Join(
                             ", ",
                             roleResult.Errors
-                                .Select(e => e.Description));
+                                .Select(error =>
+                                    error.Description));
 
                     throw new InvalidOperationException(
                         $"Could not assign Admin role: {errors}");
