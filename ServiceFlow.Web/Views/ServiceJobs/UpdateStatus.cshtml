@@ -1,0 +1,66 @@
+﻿@model ServiceFlow.Web.ViewModels.ServiceJobs.UpdateJobStatusViewModel
+@using ServiceFlow.Domain.Enums
+
+@{
+    ViewData["Title"] = "Update Job Status";
+}
+
+<h1>Update Job Status</h1>
+
+<p class="lead">@Model.Title</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="UpdateStatus"
+              method="post">
+
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="Title" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NewStatus"
+                       class="form-label"></label>
+
+                <select asp-for="NewStatus"
+                        asp-items="Html.GetEnumSelectList<JobStatus>()"
+                        class="form-select">
+                </select>
+
+                <span asp-validation-for="NewStatus"
+                      class="text-danger"></span>
+            </div>
+
+           
+
+            <button type="submit"
+                    class="btn btn-success">
+                Update Status
+            </button>
+
+            @if (User.IsInRole("Technician"))
+            {
+                <a asp-action="MyJobs"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

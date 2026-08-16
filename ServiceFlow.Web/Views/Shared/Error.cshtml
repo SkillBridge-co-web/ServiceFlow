@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container mt-5">
+
+    <div class="alert alert-danger">
+
+        <h2>Something went wrong</h2>
+
+        <hr />
+
+        <p>
+            @ViewBag.ErrorMessage
+        </p>
+
+    </div>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Return to Home
+    </a>
+
+</div>

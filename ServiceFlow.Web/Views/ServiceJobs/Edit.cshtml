@@ -1,0 +1,35 @@
+﻿@model ServiceFlow.Web.ViewModels.ServiceJobs.ServiceJobFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Service Job";
+}
+
+<h1>Edit Service Job</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-8 col-lg-7">
+        <form asp-action="Edit" method="post">
+            <input asp-for="ServiceJob.Id"
+                   type="hidden" />
+
+            <partial name="_ServiceJobForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/service-job-products.js"
+            asp-append-version="true">
+    </script>
+}

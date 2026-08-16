@@ -1,0 +1,141 @@
+﻿@model ServiceFlow.Business.DTOs.ProductDto
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<h1>Product Details</h1>
+
+<hr />
+
+<div class="row">
+
+    <!-- PRODUCT IMAGE -->
+    <div class="col-md-4 mb-4">
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath"
+                 alt="@Model.Name"
+                 class="img-fluid img-thumbnail"
+                 style="
+                        width:100%;
+                        max-height:350px;
+                        object-fit:contain;" />
+        }
+        else
+        {
+            <div class="
+                    border
+                    rounded
+                    bg-light
+                    d-flex
+                    align-items-center
+                    justify-content-center
+                    text-muted"
+                 style="height:300px;">
+
+                No product image
+
+            </div>
+        }
+
+    </div>
+
+    <!-- PRODUCT INFORMATION -->
+    <div class="col-md-8">
+
+        <dl class="row">
+
+            <dt class="col-sm-4">
+                Product Name
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.Name
+            </dd>
+
+            <dt class="col-sm-4">
+                Model
+            </dt>
+
+            <dd class="col-sm-8">
+                @(Model.Model ?? "—")
+            </dd>
+
+            <dt class="col-sm-4">
+                Serial Number
+            </dt>
+
+            <dd class="col-sm-8">
+                @(Model.SerialNumber ?? "—")
+            </dd>
+
+            <dt class="col-sm-4">
+                Category
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.CategoryName
+            </dd>
+
+            <dt class="col-sm-4">
+                Price
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.Price.ToString("0.00")
+            </dd>
+
+            <dt class="col-sm-4">
+                Stock Quantity
+            </dt>
+
+            <dd class="col-sm-8">
+
+                @if (Model.StockQuantity == 0)
+                {
+                    <span class="badge bg-danger">
+                        Out of Stock
+                    </span>
+                }
+                else if (Model.StockQuantity <= 5)
+                {
+                    <span class="badge bg-warning text-dark">
+                        @Model.StockQuantity
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-success">
+                        @Model.StockQuantity
+                    </span>
+                }
+
+            </dd>
+
+            
+
+        </dl>
+
+        <div class="mt-3">
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    Edit
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Back to Products
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

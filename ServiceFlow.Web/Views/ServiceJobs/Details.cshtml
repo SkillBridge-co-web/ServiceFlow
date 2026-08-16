@@ -1,0 +1,230 @@
+﻿@model ServiceFlow.Business.DTOs.ServiceJobDto
+
+@{
+    ViewData["Title"] = "Service Job Details";
+}
+
+<div class="sf-page-head">
+    <span class="sf-eyebrow">Service Job</span>
+    <h1 class="mb-0">@Model.Title</h1>
+</div>
+
+@if (Model.IsOverdue)
+{
+    <div class="alert alert-danger">
+        This service job is overdue.
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <strong>Job Details</strong>
+    </div>
+    <div class="card-body">
+
+        <dl class="row mb-0">
+
+            <!-- Title -->
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">
+                @Model.Title
+            </dd>
+
+            <!-- Customer -->
+            <dt class="col-sm-3">Customer</dt>
+            <dd class="col-sm-9">
+                @Model.CustomerName
+            </dd>
+
+            <!-- Technician -->
+            <dt class="col-sm-3">Technician</dt>
+            <dd class="col-sm-9">
+                @(string.IsNullOrWhiteSpace(Model.TechnicianName)
+                                ? "Not assigned"
+                                : Model.TechnicianName)
+            </dd>
+
+            <!-- Problem -->
+            <dt class="col-sm-3">Problem</dt>
+            <dd class="col-sm-9">
+                @Model.ProblemDescription
+            </dd>
+
+            <!-- Scheduled Date -->
+            <dt class="col-sm-3">Scheduled Date</dt>
+            <dd class="col-sm-9">
+                @(Model.ScheduledDate.ToString("dd/MM/yyyy HH:mm"))
+            </dd>
+
+            <!-- Warranty Expiration -->
+            <dt class="col-sm-3">Warranty Expiration</dt>
+            <dd class="col-sm-9">
+
+                @if (!Model.WarrantyExpirationDate.HasValue)
+                {
+                    <span class="text-muted">
+                        No warranty
+                    </span>
+                }
+                else
+                {
+                    <span>
+                        @(Model.WarrantyExpirationDate.Value.ToString("dd/MM/yyyy"))
+                    </span>
+
+                    @if (Model.IsWarrantyExpired)
+                    {
+                        <span class="badge bg-danger ms-2">
+                            Expired
+                        </span>
+                    }
+                    else if (Model.IsWarrantyExpiringSoon)
+                    {
+                        <span class="badge bg-warning text-dark ms-2">
+                            Expiring Soon
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success ms-2">
+                            Valid
+                        </span>
+                    }
+                }
+
+            </dd>
+
+            <!-- Status -->
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                @Model.Status
+            </dd>
+
+            <!-- Priority -->
+            <dt class="col-sm-3">Priority</dt>
+            <dd class="col-sm-9">
+                @Model.Priority
+            </dd>
+
+            <!-- Net Price -->
+            <dt class="col-sm-3">Net Price</dt>
+            <dd class="col-sm-9">
+                @Model.NetPrice.ToString("0.00")
+            </dd>
+
+            <!-- Technician Notes -->
+            <dt class="col-sm-3">Technician Notes</dt>
+            <dd class="col-sm-9">
+                @(Model.TechnicianNotes ?? "No notes")
+            </dd>
+
+            <!-- Completed At -->
+            <dt class="col-sm-3">Completed At</dt>
+            <dd class="col-sm-9 mb-0">
+                @(Model.CompletedAt?.ToString("dd/MM/yyyy HH:mm")
+                                ?? "Not completed")
+            </dd>
+
+        </dl>
+
+    </div>
+</div>
+
+
+<!-- ===================================================== -->
+<!-- PRODUCTS ASSIGNED TO THIS JOB                         -->
+<!-- ===================================================== -->
+
+<div class="card shadow-sm mt-4 mb-4 sf-table-card">
+
+    <div class="card-header">
+        <strong>Products Assigned to Job</strong>
+    </div>
+
+    <div class="card-body p-0">
+
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <p class="text-muted mb-0 p-3">
+                No products assigned to this job.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.ProductName
+                                </td>
+
+                                <td>
+                                    @item.Quantity
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- ACTION BUTTONS                                        -->
+<!-- ===================================================== -->
+
+<div class="d-flex flex-wrap gap-2">
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="UpdateStatus"
+           asp-route-id="@Model.Id"
+           class="btn btn-success">
+            Update Status
+        </a>
+    }
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Sales"))
+    {
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Edit
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Back
+        </a>
+    }
+    else
+    {
+        <a asp-action="MyJobs"
+           class="btn btn-secondary">
+            Back
+        </a>
+    }
+
+</div>

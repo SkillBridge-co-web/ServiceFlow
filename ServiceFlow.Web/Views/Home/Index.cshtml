@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="sf-home-hero sf-scale-in">
+
+    <div class="sf-home-hero-overlay"></div>
+
+    <div class="sf-home-hero-content">
+
+        <span class="sf-eyebrow sf-home-eyebrow">
+            Service &amp; Inventory, in flow
+        </span>
+
+        <h1>
+            Welcome to
+            <span>ServiceFlow</span>
+        </h1>
+
+        <p>
+            Manage service jobs, customers, products,
+            technicians, warranties, inventory, and reports
+            from one centralized workspace.
+        </p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="btn sf-home-button">
+
+                Go to Dashboard
+
+                <span aria-hidden="true">→</span>
+
+            </a>
+        }
+        else
+        {
+            <a asp-area="Identity"
+               asp-page="/Account/Login"
+               class="btn sf-home-button">
+
+                Login to ServiceFlow
+
+                <span aria-hidden="true">→</span>
+
+            </a>
+        }
+
+    </div>
+
+</section>

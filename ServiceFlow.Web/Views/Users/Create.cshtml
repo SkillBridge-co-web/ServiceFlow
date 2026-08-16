@@ -1,0 +1,171 @@
+﻿@model ServiceFlow.Web.ViewModels.Users.CreateUserViewModel
+
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<h1>Create User</h1>
+
+<hr />
+
+<div class="row">
+
+    <div class="col-md-7 col-lg-6">
+
+        <form asp-action="Create"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- FULL NAME -->
+            <div class="mb-3">
+
+                <label asp-for="FullName"
+                       class="form-label">
+                </label>
+
+                <input asp-for="FullName"
+                       class="form-control" />
+
+                <span asp-validation-for="FullName"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="mb-3">
+
+                <label asp-for="Email"
+                       class="form-label">
+                </label>
+
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="mb-3">
+
+                <label asp-for="Password"
+                       class="form-label">
+                </label>
+
+                <input asp-for="Password"
+                       class="form-control" />
+
+                <span asp-validation-for="Password"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="mb-3">
+
+                <label asp-for="ConfirmPassword"
+                       class="form-label">
+                </label>
+
+                <input asp-for="ConfirmPassword"
+                       class="form-control" />
+
+                <span asp-validation-for="ConfirmPassword"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- ROLE -->
+            <div class="mb-3">
+
+                <label asp-for="Role"
+                       class="form-label">
+                </label>
+
+                <select asp-for="Role"
+                        class="form-select">
+
+                    <option value="">
+                        Select a role
+                    </option>
+
+                    <option value="Sales">
+                        Sales
+                    </option>
+
+                    <option value="Technician">
+                        Technician
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="Role"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- SPECIALIZATION -->
+            <div class="mb-3">
+
+                <label asp-for="Specialization"
+                       class="form-label">
+                    Specialization
+                </label>
+
+                <input asp-for="Specialization"
+                       class="form-control"
+                       placeholder="Example: Gate Systems, Sales, Sliding Doors" />
+
+                <span asp-validation-for="Specialization"
+                      class="text-danger">
+                </span>
+
+                <div class="form-text">
+                    Optional for both Sales and Technician users.
+                </div>
+
+            </div>
+
+            <!-- ACTIVE -->
+            <div class="form-check mb-4">
+
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label">
+                </label>
+
+            </div>
+
+            <!-- BUTTONS -->
+            <button type="submit"
+                    class="btn btn-primary">
+                Create User
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,125 @@
+﻿@model ServiceFlow.Business.DTOs.UserDto
+
+@{
+    ViewData["Title"] = "Delete User";
+}
+
+<h1>Delete User</h1>
+
+<hr />
+
+<div class="alert alert-danger">
+
+    <strong>Warning:</strong>
+
+    Are you sure you want to permanently delete this user?
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-8">
+
+        <dl class="row">
+
+            <dt class="col-sm-4">
+                Full Name
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.FullName
+            </dd>
+
+            <dt class="col-sm-4">
+                Email
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.Email
+            </dd>
+
+            <dt class="col-sm-4">
+                Role
+            </dt>
+
+            <dd class="col-sm-8">
+
+                @if (Model.Role == "Admin")
+                {
+                    <span class="badge bg-danger">
+                        Admin
+                    </span>
+                }
+                else if (Model.Role == "Sales")
+                {
+                    <span class="badge bg-primary">
+                        Sales
+                    </span>
+                }
+                else if (Model.Role == "Technician")
+                {
+                    <span class="badge bg-info text-dark">
+                        Technician
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        @Model.Role
+                    </span>
+                }
+
+            </dd>
+
+            <dt class="col-sm-4">
+                Specialization
+            </dt>
+
+            <dd class="col-sm-8">
+                @(Model.Specialization ?? "Not specified")
+            </dd>
+
+            <dt class="col-sm-4">
+                Status
+            </dt>
+
+            <dd class="col-sm-8">
+
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">
+                        Active
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        Inactive
+                    </span>
+                }
+
+            </dd>
+
+        </dl>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-danger">
+                Delete User
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

@@ -1,0 +1,639 @@
+﻿@model ServiceFlow.Business.DTOs.PagedResult<ServiceFlow.Business.DTOs.ServiceJobDto>
+@using ServiceFlow.Domain.Enums
+
+@{
+    ViewData["Title"] = "Service Jobs";
+
+    string currentSort =
+        ViewBag.SortBy as string ?? "title";
+
+    bool currentDescending =
+        ViewBag.Descending is bool value &&
+        value;
+}
+
+<div class="sf-page-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+    <div>
+        <span class="sf-eyebrow">Operations</span>
+        <h1 class="mb-0">Service Jobs</h1>
+    </div>
+
+    @if (User.IsInRole("Admin") ||
+        User.IsInRole("Sales"))
+    {
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Create Job
+        </a>
+    }
+
+</div>
+
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<form asp-action="Index"
+      method="get"
+      class="row g-2 mb-4">
+
+    <input type="hidden"
+           name="sortBy"
+           value="@currentSort" />
+
+    <input type="hidden"
+           name="descending"
+           value="@currentDescending.ToString().ToLower()" />
+
+    <!-- SEARCH -->
+    <div class="col-md-3">
+
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Search jobs" />
+
+    </div>
+
+    <!-- STATUS -->
+    <div class="col-md-2">
+
+        <select name="status"
+                asp-items="Html.GetEnumSelectList<JobStatus>()"
+                class="form-select">
+
+            <option value="">
+                All statuses
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- PRIORITY -->
+    <div class="col-md-2">
+
+        <select name="priority"
+                asp-items="Html.GetEnumSelectList<JobPriority>()"
+                class="form-select">
+
+            <option value="">
+                All priorities
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- TECHNICIAN -->
+    <div class="col-md-2">
+
+        <select name="technicianId"
+                asp-items="ViewBag.Technicians"
+                class="form-select">
+
+            <option value="">
+                All technicians
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- PAGE SIZE -->
+    <div class="col-md-1">
+
+        <select name="pageSize"
+                class="form-select">
+
+            @if (Model.PageSize == 5)
+            {
+                <option value="5" selected>5</option>
+            }
+            else
+            {
+                <option value="5">5</option>
+            }
+
+            @if (Model.PageSize == 10)
+            {
+                <option value="10" selected>10</option>
+            }
+            else
+            {
+                <option value="10">10</option>
+            }
+
+            @if (Model.PageSize == 20)
+            {
+                <option value="20" selected>20</option>
+            }
+            else
+            {
+                <option value="20">20</option>
+            }
+
+            @if (Model.PageSize == 50)
+            {
+                <option value="50" selected>50</option>
+            }
+            else
+            {
+                <option value="50">50</option>
+            }
+
+        </select>
+
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="col-md-2">
+
+        <button type="submit"
+                class="btn btn-outline-primary">
+            Filter
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Clear
+        </a>
+
+    </div>
+
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">
+        No service jobs were found.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm sf-table-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead>
+                        <tr>
+
+                            <!-- TITLE -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="title"
+                                   asp-route-descending="@(
+                                   currentSort.Equals(
+                                       "title",
+                                       StringComparison.OrdinalIgnoreCase)
+                                       ? !currentDescending
+                                       : false)">
+
+                                Title
+                                @SortSymbol("title")
+
+                                </a>
+                            </th>
+
+                            <!-- CUSTOMER -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="customer"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "customer",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Customer
+                                @SortSymbol("customer")
+
+                                </a>
+                            </th>
+
+                            <!-- TECHNICIAN -->
+                            <th>
+                                Technician
+                            </th>
+
+                            <!-- SCHEDULED -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="scheduled"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "scheduled",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Scheduled
+                                @SortSymbol("scheduled")
+
+                                </a>
+                            </th>
+
+                            <!-- STATUS -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="status"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "status",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Status
+                                @SortSymbol("status")
+
+                                </a>
+                            </th>
+
+                            <!-- PRIORITY -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="priority"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "priority",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Priority
+                                @SortSymbol("priority")
+
+                                </a>
+                            </th>
+
+                            <!-- NET PRICE -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-priority="@ViewBag.Priority"
+                                   asp-route-technicianId="@ViewBag.TechnicianId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="netprice"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "netprice",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Net Price
+                                @SortSymbol("netprice")
+
+                                </a>
+                            </th>
+
+                            <th>
+                                Actions
+                            </th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    @foreach (var job in Model.Items)
+                        {
+                            <tr>
+
+                                <!-- TITLE -->
+                                <td>
+
+                                    @job.Title
+
+                                    @if (job.IsOverdue)
+                                    {
+                                        <span class="badge bg-danger ms-1">
+                                            Overdue
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- CUSTOMER -->
+                                <td>
+                                    @job.CustomerName
+                                </td>
+
+                                <!-- TECHNICIAN -->
+                                <td>
+                                    @job.TechnicianName
+                                </td>
+
+                                <!-- SCHEDULED -->
+                                <td>
+                                    @(job.ScheduledDate.ToString("dd/MM/yyyy HH:mm"))
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+
+                                    @if (job.Status == JobStatus.Completed)
+                                    {
+                                        <span class="badge bg-success">
+                                            @job.Status
+                                        </span>
+                                    }
+                                    else if (job.Status == JobStatus.Cancelled)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @job.Status
+                                        </span>
+                                    }
+                                    else if (job.Status == JobStatus.InProgress)
+                                    {
+                                        <span class="badge bg-primary">
+                                            @job.Status
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            @job.Status
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- PRIORITY -->
+                                <td>
+                                    @job.Priority
+                                </td>
+
+                                <!-- NET PRICE -->
+                                <td>
+                                    @job.NetPrice.ToString("0.00")
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td class="text-nowrap">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@job.Id"
+                                       class="btn btn-sm btn-info">
+                                        Details
+                                    </a>
+
+                                    <!-- ADMIN + SALES CAN EDIT -->
+                                    @if (User.IsInRole("Admin") ||
+                                                                User.IsInRole("Sales"))
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@job.Id"
+                                           class="btn btn-sm btn-warning">
+                                            Edit
+                                        </a>
+                                    }
+
+                                    <!-- ADMIN + SALES CAN CANCEL -->
+                                    @if (User.IsInRole("Sales") &&
+                                                                job.Status != JobStatus.Cancelled &&
+                                                                job.Status != JobStatus.Completed)
+                                    {
+                                        <form asp-action="Cancel"
+                                              asp-route-id="@job.Id"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-secondary"
+                                                    onclick="return confirm('Are you sure you want to cancel this job?');">
+                                                Cancel
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                    <!-- ADMIN ONLY -->
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="UpdateStatus"
+                                           asp-route-id="@job.Id"
+                                           class="btn btn-sm btn-success">
+                                            Status
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@job.Id"
+                                           class="btn btn-sm btn-danger">
+                                            Delete
+                                        </a>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGINATION -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="
+                            d-flex
+                            flex-column
+                            flex-md-row
+                            justify-content-between
+                            align-items-md-center
+                            gap-3
+                            mt-3">
+
+            <div class="text-muted">
+
+                Showing page
+                @Model.CurrentPage
+                of
+                @Model.TotalPages
+                —
+                @Model.TotalItems
+                service jobs
+
+            </div>
+
+            <nav aria-label="Service job pages">
+
+                <ul class="pagination mb-0">
+
+                    <!-- PREVIOUS -->
+                    <li class="
+                                        page-item
+                                        @(Model.HasPreviousPage
+                                                                            ? ""
+                                                                            : "disabled")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-status="@ViewBag.Status"
+                   asp-route-priority="@ViewBag.Priority"
+                   asp-route-technicianId="@ViewBag.TechnicianId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@(Model.CurrentPage - 1)">
+
+                            Previous
+
+                        </a>
+
+                    </li>
+
+            @{
+                        int startPage =
+                        Math.Max(
+                        1,
+                        Model.CurrentPage - 2);
+
+                        int endPage =
+                        Math.Min(
+                        Model.TotalPages,
+                        Model.CurrentPage + 2);
+                    }
+
+                    @for (int i = startPage;
+                                i <= endPage;
+                                i++)
+                    {
+                        <li class="
+                                                    page-item
+                                                    @(i == Model.CurrentPage
+                                                                                        ? "active"
+                                                                                        : "")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-status="@ViewBag.Status"
+                   asp-route-priority="@ViewBag.Priority"
+                   asp-route-technicianId="@ViewBag.TechnicianId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@i">
+
+                                @i
+
+                            </a>
+
+                        </li>
+                        }
+
+                <!-- NEXT -->
+                <li class="
+                                page-item
+                                @(Model.HasNextPage
+                                                                    ? ""
+                                                                    : "disabled")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-status="@ViewBag.Status"
+                   asp-route-priority="@ViewBag.Priority"
+                   asp-route-technicianId="@ViewBag.TechnicianId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@(Model.CurrentPage + 1)">
+
+                            Next
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+    }
+}
+
+@functions
+{
+    public string SortSymbol(
+        string column)
+    {
+        string currentSort =
+            ViewBag.SortBy as string
+            ?? "title";
+
+        bool descending =
+            ViewBag.Descending is bool value &&
+            value;
+
+        if (!string.Equals(
+            currentSort,
+            column,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return string.Empty;
+        }
+
+        return descending
+            ? "▼"
+            : "▲";
+    }
+}

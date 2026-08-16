@@ -1,0 +1,1496 @@
+﻿@model ServiceFlow.Business.DTOs.DashboardDto
+
+@using System.Text.Json
+@using ServiceFlow.Domain.Enums
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    string statusLabels =
+        JsonSerializer.Serialize(
+            Model.JobsByStatus.Keys);
+
+    string statusValues =
+        JsonSerializer.Serialize(
+            Model.JobsByStatus.Values);
+
+    string priorityLabels =
+        JsonSerializer.Serialize(
+            Model.JobsByPriority.Keys);
+
+    string priorityValues =
+        JsonSerializer.Serialize(
+            Model.JobsByPriority.Values);
+}
+
+
+<!-- ============================================================ -->
+<!-- HERO                                                         -->
+<!-- ============================================================ -->
+
+<div class="sf-dashboard-welcome mb-4">
+
+    <div class="sf-dashboard-welcome-copy">
+
+        <span class="sf-dashboard-kicker">
+            ServiceFlow
+        </span>
+
+        <h1>
+            @Model.CurrentRole Workspace
+        </h1>
+
+
+        @if (Model.CurrentRole == "Admin")
+        {
+            <p>
+                Monitor customers, inventory, employees,
+                service jobs, warranties and reports from one
+                central workspace.
+            </p>
+        }
+        else if (Model.CurrentRole == "Sales")
+        {
+            <p>
+                Manage customers, products and service jobs,
+                monitor schedules and generate operational reports.
+            </p>
+        }
+        else
+        {
+            <p>
+                Review your assigned service jobs,
+                schedules, priorities and work progress.
+            </p>
+        }
+
+    </div>
+
+
+    <div class="sf-dashboard-welcome-mark">
+        SF
+    </div>
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- QUICK ACTIONS                                                -->
+<!-- ============================================================ -->
+
+<div class="sf-section-head">
+
+    <div>
+
+        <span class="sf-eyebrow">
+            Navigation
+        </span>
+
+        <h3 class="mb-0">
+            Quick Actions
+        </h3>
+
+    </div>
+
+</div>
+
+
+<div class="row g-4 mb-5">
+
+
+    <!-- ======================================================== -->
+    <!-- ADMIN                                                    -->
+    <!-- ======================================================== -->
+    @if (Model.CurrentRole == "Admin")
+    {
+
+        <!-- CUSTOMERS -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="Customers"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/customers.jpg"
+                     alt="Customers" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Customers
+                        </strong>
+
+                        <small>
+                            Manage customer records and contact information
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/products.jpg"
+                     alt="Products" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Products
+                        </strong>
+
+                        <small>
+                            Inventory, pricing and stock management
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- SERVICE JOBS -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="ServiceJobs"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/service-jobs.jpg"
+                     alt="Service Jobs" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Service Jobs
+                        </strong>
+
+                        <small>
+                            Create, assign and monitor service work
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- REPORTS -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="sf-image-action sf-image-action-featured">
+
+                <img src="~/images/dashboard/reports.jpg"
+                     alt="Reports" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Reports
+                        </strong>
+
+                        <small>
+                            Analyze operations and export PDF reports
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- CATEGORIES -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="Categories"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/categories.png"
+                     alt="Categories" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Categories
+                        </strong>
+
+                        <small>
+                            Organize and classify your products
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- USERS -->
+        <div class="col-md-6 col-xl-4">
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/users.png"
+                     alt="Users" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            Users
+                        </strong>
+
+                        <small>
+                            Manage staff accounts, roles and access
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+    }
+
+
+    <!-- ======================================================== -->
+    <!-- SALES                                                    -->
+    <!-- ======================================================== -->
+    @if (Model.CurrentRole == "Sales")
+    {
+
+        <div class="col-md-6 col-xl-3">
+
+            <a asp-controller="Customers"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/customers.jpg"
+                     alt="Customers" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+                        <strong>Customers</strong>
+                        <small>Manage customer information</small>
+                    </div>
+
+                    <span>→</span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="sf-image-action">
+
+                <img src="~/images/dashboard/products.jpg"
+                     alt="Products" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+                        <strong>Products</strong>
+                        <small>Review inventory and stock</small>
+                    </div>
+
+                    <span>→</span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <a asp-controller="ServiceJobs"
+               asp-action="Index"
+               class="sf-image-action sf-image-action-featured">
+
+                <img src="~/images/dashboard/service-jobs.jpg"
+                     alt="Service Jobs" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+                        <strong>Service Jobs</strong>
+                        <small>Create and manage service jobs</small>
+                    </div>
+
+                    <span>→</span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="sf-image-action sf-image-action-featured">
+
+                <img src="~/images/dashboard/reports.jpg"
+                     alt="Reports" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+                        <strong>Reports</strong>
+                        <small>Analytics and PDF export</small>
+                    </div>
+
+                    <span>→</span>
+
+                </div>
+
+            </a>
+
+        </div>
+    }
+
+
+    <!-- ======================================================== -->
+    <!-- TECHNICIAN                                               -->
+    <!-- ======================================================== -->
+    @if (Model.CurrentRole == "Technician")
+    {
+
+        <div class="col-md-8 col-xl-5">
+
+            <a asp-controller="ServiceJobs"
+               asp-action="MyJobs"
+               class="sf-image-action sf-image-action-large">
+
+                <img src="~/images/dashboard/my-jobs.png"
+                     alt="My Service Jobs" />
+
+                <div class="sf-image-action-content">
+
+                    <div>
+
+                        <strong>
+                            My Service Jobs
+                        </strong>
+
+                        <small>
+                            Review assigned work and update job progress
+                        </small>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+    }
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- STATISTICS                                                   -->
+<!-- ============================================================ -->
+
+<div class="sf-section-head">
+
+    <div>
+
+        <span class="sf-eyebrow">
+            Overview
+        </span>
+
+        <h3 class="mb-0">
+            Current Statistics
+        </h3>
+
+    </div>
+
+</div>
+
+
+<div class="row g-3 mb-5 sf-stagger">
+
+
+    <!-- ADMIN -->
+    @if (Model.CurrentRole == "Admin")
+    {
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        C
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Customers
+                        </h6>
+
+                        <h2 data-countup="@Model.CustomerCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        P
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Products
+                        </h6>
+
+                        <h2 data-countup="@Model.ProductCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon warn">
+                        !
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Low Stock
+                        </h6>
+
+                        <h2 data-countup="@Model.LowStockProductCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon warn">
+                        0
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Out of Stock
+                        </h6>
+
+                        <h2 data-countup="@Model.OutOfStockProductCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        J
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Open Jobs
+                        </h6>
+
+                        <h2 data-countup="@Model.OpenJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon warn">
+                        !
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Overdue Jobs
+                        </h6>
+
+                        <h2 data-countup="@Model.OverdueJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        ✓
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Completed Jobs
+                        </h6>
+
+                        <h2 data-countup="@Model.CompletedJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        $
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Total Job Value
+                        </h6>
+
+                        <h2 class="sf-stat-value-wide">
+                            @Model.TotalJobValue.ToString("N2")
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- SALES -->
+    @if (Model.CurrentRole == "Sales")
+    {
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        C
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>Customers</h6>
+
+                        <h2 data-countup="@Model.CustomerCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        J
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>Open Jobs</h6>
+
+                        <h2 data-countup="@Model.OpenJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        +
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>Upcoming Jobs</h6>
+
+                        <h2 data-countup="@Model.UpcomingJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon warn">
+                        !
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>Overdue Jobs</h6>
+
+                        <h2 data-countup="@Model.OverdueJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- TECHNICIAN -->
+    @if (Model.CurrentRole == "Technician")
+    {
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        J
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            My Jobs
+                        </h6>
+
+                        <h2 data-countup="@Model.ServiceJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        P
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Pending
+                        </h6>
+
+                        <h2 data-countup="@Model.PendingJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        I
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            In Progress
+                        </h6>
+
+                        <h2 data-countup="@Model.InProgressJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card sf-stat-card">
+
+                <div class="card-body">
+
+                    <div class="sf-stat-icon">
+                        ✓
+                    </div>
+
+                    <div class="sf-stat-body">
+
+                        <h6>
+                            Completed
+                        </h6>
+
+                        <h2 data-countup="@Model.CompletedJobCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- CHARTS                                                       -->
+<!-- ============================================================ -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+
+        <div class="card sf-dashboard-panel h-100">
+
+            <div class="card-header">
+
+                @(Model.CurrentRole == "Technician"
+                                ? "My Jobs by Status"
+                                : "Jobs by Status")
+
+            </div>
+
+
+            <div class="card-body">
+
+                @if (Model.JobsByStatus.Any())
+                {
+                    <div class="sf-chart-box">
+
+                        <canvas id="statusChart">
+                        </canvas>
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No service-job data available.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-6">
+
+        <div class="card sf-dashboard-panel h-100">
+
+            <div class="card-header">
+
+                @(Model.CurrentRole == "Technician"
+                                ? "My Jobs by Priority"
+                                : "Jobs by Priority")
+
+            </div>
+
+
+            <div class="card-body">
+
+                @if (Model.JobsByPriority.Any())
+                {
+                    <div class="sf-chart-box">
+
+                        <canvas id="priorityChart">
+                        </canvas>
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No service-job data available.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- RECENT JOBS                                                  -->
+<!-- ============================================================ -->
+
+<div class="card sf-dashboard-panel sf-table-card">
+
+    <div class="card-header
+                d-flex
+                justify-content-between
+                align-items-center">
+
+        <span>
+
+            @(Model.CurrentRole == "Technician"
+                        ? "My Recent Jobs"
+                        : "Recent Service Jobs")
+
+        </span>
+
+
+        @if (Model.CurrentRole == "Technician")
+        {
+            <a asp-controller="ServiceJobs"
+               asp-action="MyJobs">
+
+                View all →
+
+            </a>
+        }
+        else
+        {
+            <a asp-controller="ServiceJobs"
+               asp-action="Index">
+
+                View all →
+
+            </a>
+        }
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        @if (!Model.RecentJobs.Any())
+        {
+            <div class="p-4 text-muted">
+
+                No service jobs available.
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Title
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Products
+                            </th>
+
+                            <th>
+                                Scheduled
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Priority
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (var job in Model.RecentJobs)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <a asp-controller="ServiceJobs"
+                                       asp-action="Details"
+                                       asp-route-id="@job.Id">
+
+                                        @job.Title
+
+                                    </a>
+
+                                </td>
+
+
+                                <td>
+                                    @job.CustomerName
+                                </td>
+
+
+                                <td>
+
+                                    @if (job.Items is not null &&
+                                                                job.Items.Any())
+                                    {
+                                        @foreach (var item in job.Items)
+                                        {
+                                            <div>
+                                                @item.ProductName
+                                                ×
+                                                @item.Quantity
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            No products
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    @job.ScheduledDate.ToString(
+                                    "dd/MM/yyyy HH:mm")
+
+                        </td>
+
+
+                        <td>
+
+                            @if (job.Status ==
+                                                        JobStatus.Completed)
+                                    {
+                                        <span class="badge bg-success">
+                                            Completed
+                                        </span>
+                                    }
+                                    else if (
+                                    job.Status ==
+                                    JobStatus.Cancelled)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Cancelled
+                                        </span>
+                                    }
+                                    else if (
+                                    job.Status ==
+                                    JobStatus.InProgress)
+                                    {
+                                        <span class="badge bg-primary">
+                                            In Progress
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+                                    @job.Priority
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================ -->
+<!-- DASHBOARD JAVASCRIPT                                         -->
+<!-- ============================================================ -->
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+    </script>
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+
+                // ===============================================
+                // COUNT-UP
+                // ===============================================
+
+                document
+                    .querySelectorAll(
+                        "[data-countup]")
+                    .forEach(
+                        function (element) {
+
+                            const target =
+                                parseInt(
+                                    element.getAttribute(
+                                        "data-countup"),
+                                    10)
+                                || 0;
+
+                            const duration =
+                                700;
+
+                            let start =
+                                null;
+
+
+                            function animate(
+                                timestamp) {
+
+                                if (!start) {
+                                    start =
+                                        timestamp;
+                                }
+
+                                const progress =
+                                    Math.min(
+                                        (timestamp -
+                                         start) /
+                                        duration,
+                                        1);
+
+                                const eased =
+                                    1 -
+                                    Math.pow(
+                                        1 - progress,
+                                        3);
+
+                                element.textContent =
+                                    Math.round(
+                                        eased *
+                                        target);
+
+
+                                if (progress < 1) {
+
+                                    window
+                                        .requestAnimationFrame(
+                                            animate);
+                                }
+                                else {
+
+                                    element.textContent =
+                                        target;
+                                }
+                            }
+
+
+                            window
+                                .requestAnimationFrame(
+                                    animate);
+                        });
+
+
+                // ===============================================
+                // CHART PALETTE
+                // ===============================================
+
+                const palette =
+                [
+                    "#005A58",
+                    "#00778B",
+                    "#34C1DC",
+                    "#FDA947",
+                    "#FFD186",
+                    "#7C9497"
+                ];
+
+
+                // ===============================================
+                // STATUS CHART
+                // ===============================================
+
+                const statusCanvas =
+                    document.getElementById(
+                        "statusChart");
+
+
+                if (statusCanvas) {
+
+                    new Chart(
+                        statusCanvas,
+                        {
+                            type:
+                                "doughnut",
+
+                            data:
+                            {
+                                labels:
+                                    @Html.Raw(statusLabels),
+
+                                datasets:
+                                [
+                                    {
+                                        data:
+                                            @Html.Raw(statusValues),
+
+                                        backgroundColor:
+                                            palette,
+
+                                        borderColor:
+                                            "#ffffff",
+
+                                        borderWidth:
+                                            3
+                                    }
+                                ]
+                            },
+
+                            options:
+                            {
+                                responsive:
+                                    true,
+
+                                maintainAspectRatio:
+                                    false,
+
+                                cutout:
+                                    "67%",
+
+                                plugins:
+                                {
+                                    legend:
+                                    {
+                                        position:
+                                            "bottom"
+                                    }
+                                }
+                            }
+                        });
+                }
+
+
+                // ===============================================
+                // PRIORITY CHART
+                // ===============================================
+
+                const priorityCanvas =
+                    document.getElementById(
+                        "priorityChart");
+
+
+                if (priorityCanvas) {
+
+                    new Chart(
+                        priorityCanvas,
+                        {
+                            type:
+                                "bar",
+
+                            data:
+                            {
+                                labels:
+                                    @Html.Raw(priorityLabels),
+
+                                datasets:
+                                [
+                                    {
+                                        label:
+                                            "Jobs",
+
+                                        data:
+                                            @Html.Raw(priorityValues),
+
+                                        backgroundColor:
+                                            "#FDA947",
+
+                                        borderRadius:
+                                            8,
+
+                                        maxBarThickness:
+                                            48
+                                    }
+                                ]
+                            },
+
+                            options:
+                            {
+                                responsive:
+                                    true,
+
+                                maintainAspectRatio:
+                                    false,
+
+                                scales:
+                                {
+                                    y:
+                                    {
+                                        beginAtZero:
+                                            true,
+
+                                        ticks:
+                                        {
+                                            precision:
+                                                0
+                                        }
+                                    }
+                                },
+
+                                plugins:
+                                {
+                                    legend:
+                                    {
+                                        display:
+                                            false
+                                    }
+                                }
+                            }
+                        });
+                }
+
+            });
+
+    </script>
+}

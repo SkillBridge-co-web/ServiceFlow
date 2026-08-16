@@ -1,0 +1,83 @@
+﻿@model IEnumerable<ServiceFlow.Business.DTOs.ServiceJobDto>
+
+@{
+    ViewData["Title"] = "My Jobs";
+}
+
+<h1>My Jobs</h1>
+
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You currently have no assigned service jobs.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Scheduled</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr>
+                        <td>
+                            @job.Title
+
+                            @if (job.IsOverdue)
+                            {
+                                <span class="badge bg-danger ms-1">
+                                    Overdue
+                                </span>
+                            }
+                        </td>
+
+                        <td>@job.CustomerName</td>
+                        <td>
+                            @{
+                                var items = job.Items ?? new List<ServiceFlow.Business.DTOs.JobItemDto>();
+                                var summary = string.Join(", ", items.Select(i => i.ProductName + " x" + i.Quantity));
+                                <text>@summary</text>
+                            }
+                        </td>
+                        <td>@job.ScheduledDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@job.Status</td>
+                        <td>@job.Priority</td>
+
+                        <td class="text-nowrap">
+                            <a asp-action="Details"
+                               asp-route-id="@job.Id"
+                               class="btn btn-sm btn-info">
+                                Details
+                            </a>
+
+                            <a asp-action="UpdateStatus"
+                               asp-route-id="@job.Id"
+                               class="btn btn-sm btn-success">
+                                Update Status
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

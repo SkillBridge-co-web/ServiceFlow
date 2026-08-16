@@ -1,0 +1,290 @@
+﻿@model ServiceFlow.Web.ViewModels.ServiceJobs.ServiceJobFormViewModel
+@using ServiceFlow.Domain.Enums
+
+<div asp-validation-summary="All"
+     class="text-danger mb-3">
+</div>
+
+<!-- Title -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.Title"
+           class="form-label">
+    </label>
+
+    <input asp-for="ServiceJob.Title"
+           class="form-control" />
+
+    <span asp-validation-for="ServiceJob.Title"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Problem Description -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.ProblemDescription"
+           class="form-label">
+    </label>
+
+    <textarea asp-for="ServiceJob.ProblemDescription"
+              class="form-control"
+              rows="4">
+    </textarea>
+
+    <span asp-validation-for="ServiceJob.ProblemDescription"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Customer -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.CustomerId"
+           class="form-label">
+    </label>
+
+    <select asp-for="ServiceJob.CustomerId"
+            asp-items="Model.Customers"
+            class="form-select">
+        <option value="">Select a customer</option>
+    </select>
+
+    <span asp-validation-for="ServiceJob.CustomerId"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Products -->
+<div class="card mb-4">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+
+        <strong>Products Required</strong>
+
+        <button type="button"
+                id="add-product"
+                class="btn btn-sm btn-outline-primary">
+            + Add Product
+        </button>
+
+    </div>
+
+    <div class="card-body">
+
+        <div asp-validation-for="ServiceJob.Items"
+             class="text-danger mb-2">
+        </div>
+
+        <div id="product-items">
+
+            @for (int i = 0;
+                        i < Model.ServiceJob.Items.Count;
+                        i++)
+            {
+                <div class="row g-2 mb-3 product-row">
+
+                    <div class="col-md-7">
+
+                        <label class="form-label">
+                            Product
+                        </label>
+
+                        <select asp-for="ServiceJob.Items[i].ProductId"
+                                asp-items="Model.Products"
+                                class="form-select product-select">
+
+                            <option value="">
+                                Select a product
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ServiceJob.Items[i].ProductId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Quantity
+                        </label>
+
+                        <input asp-for="ServiceJob.Items[i].Quantity"
+                               type="number"
+                               min="1"
+                               class="form-control product-quantity" />
+
+                        <span asp-validation-for="ServiceJob.Items[i].Quantity"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button type="button"
+                                class="btn btn-outline-danger remove-product w-100">
+                            Remove
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Template for dynamically added product rows -->
+<template id="product-row-template">
+
+    <div class="row g-2 mb-3 product-row">
+
+        <div class="col-md-7">
+
+            <label class="form-label">
+                Product
+            </label>
+
+            <select class="form-select product-select">
+                <option value="">
+                    Select a product
+                </option>
+
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.Value">
+                        @product.Text
+                    </option>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label class="form-label">
+                Quantity
+            </label>
+
+            <input type="number"
+                   min="1"
+                   value="1"
+                   class="form-control product-quantity" />
+
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+
+            <button type="button"
+                    class="btn btn-outline-danger remove-product w-100">
+                Remove
+            </button>
+
+        </div>
+
+    </div>
+
+</template>
+
+<!-- Net Price -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.NetPrice"
+           class="form-label">
+        Net Job Price
+    </label>
+
+    <input asp-for="ServiceJob.NetPrice"
+           type="number"
+           min="0"
+           step="0.01"
+           class="form-control" />
+
+    <span asp-validation-for="ServiceJob.NetPrice"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Technician -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.TechnicianId"
+           class="form-label">
+    </label>
+
+    <select asp-for="ServiceJob.TechnicianId"
+            asp-items="Model.Technicians"
+            class="form-select">
+        <option value="">Not assigned</option>
+    </select>
+
+    <span asp-validation-for="ServiceJob.TechnicianId"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Scheduled Date -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.ScheduledDate"
+           class="form-label">
+    </label>
+
+    <input asp-for="ServiceJob.ScheduledDate"
+           class="form-control"
+           type="datetime-local"
+           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+
+    <span asp-validation-for="ServiceJob.ScheduledDate"
+          class="text-danger">
+    </span>
+</div>
+<div class="mb-3">
+
+    <label asp-for="ServiceJob.WarrantyExpirationDate"
+           class="form-label">
+        Warranty Expiration Date
+    </label>
+
+    <input asp-for="ServiceJob.WarrantyExpirationDate"
+           type="date"
+           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+           class="form-control" />
+
+    <span asp-validation-for="ServiceJob.WarrantyExpirationDate"
+          class="text-danger">
+    </span>
+
+</div>
+<!-- Priority -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.Priority"
+           class="form-label">
+    </label>
+
+    <select asp-for="ServiceJob.Priority"
+            asp-items="Html.GetEnumSelectList<JobPriority>()"
+            class="form-select">
+    </select>
+
+    <span asp-validation-for="ServiceJob.Priority"
+          class="text-danger">
+    </span>
+</div>
+
+<!-- Technician Notes -->
+<div class="mb-3">
+    <label asp-for="ServiceJob.TechnicianNotes"
+           class="form-label">
+    </label>
+
+    <textarea asp-for="ServiceJob.TechnicianNotes"
+              class="form-control"
+              rows="3">
+    </textarea>
+
+    <span asp-validation-for="ServiceJob.TechnicianNotes"
+          class="text-danger">
+    </span>
+</div>

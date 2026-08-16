@@ -1,0 +1,120 @@
+﻿@model ServiceFlow.Business.DTOs.UserDto
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<h1>User Details</h1>
+
+<hr />
+
+<div class="row">
+
+    <div class="col-md-8">
+
+        <dl class="row">
+
+            <dt class="col-sm-4">
+                Full Name
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.FullName
+            </dd>
+
+            <dt class="col-sm-4">
+                Email
+            </dt>
+
+            <dd class="col-sm-8">
+                @Model.Email
+            </dd>
+
+            <dt class="col-sm-4">
+                Role
+            </dt>
+
+            <dd class="col-sm-8">
+
+                @if (Model.Role == "Admin")
+                {
+                    <span class="badge bg-danger">
+                        Admin
+                    </span>
+                }
+                else if (Model.Role == "Sales")
+                {
+                    <span class="badge bg-primary">
+                        Sales
+                    </span>
+                }
+                else if (Model.Role == "Technician")
+                {
+                    <span class="badge bg-info text-dark">
+                        Technician
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        @Model.Role
+                    </span>
+                }
+
+            </dd>
+
+            <dt class="col-sm-4">
+                Specialization
+            </dt>
+
+            <dd class="col-sm-8">
+                @(Model.Specialization ?? "Not specified")
+            </dd>
+
+            <dt class="col-sm-4">
+                Account Status
+            </dt>
+
+            <dd class="col-sm-8">
+
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">
+                        Active
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        Inactive
+                    </span>
+                }
+
+            </dd>
+
+        </dl>
+
+        <div class="mt-4">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                Edit
+            </a>
+
+            <a asp-action="Delete"
+               asp-route-id="@Model.Id"
+               class="btn btn-danger">
+                Delete
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Back
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

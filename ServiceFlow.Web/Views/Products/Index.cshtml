@@ -1,0 +1,582 @@
+﻿@model ServiceFlow.Business.DTOs.PagedResult<ServiceFlow.Business.DTOs.ProductDto>
+
+@{
+    ViewData["Title"] = "Products";
+
+    string currentSort =
+        ViewBag.SortBy as string ?? "name";
+
+    bool currentDescending =
+        ViewBag.Descending is bool value && value;
+}
+
+<div class="sf-page-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+    <div>
+        <span class="sf-eyebrow">Inventory</span>
+        <h1 class="mb-0">Products &amp; Inventory</h1>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Add Product
+        </a>
+    }
+
+</div>
+
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<form asp-action="Index"
+      method="get"
+      class="row g-2 mb-4">
+
+    <input type="hidden"
+           name="sortBy"
+           value="@currentSort" />
+
+    <input type="hidden"
+           name="descending"
+           value="@currentDescending.ToString().ToLower()" />
+
+    <div class="col-md-4">
+
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Search by name, model, serial number or category" />
+
+    </div>
+
+    <div class="col-md-3">
+
+        <select name="categoryId"
+                asp-items="ViewBag.Categories"
+                class="form-select">
+
+            <option value="">
+                All categories
+            </option>
+
+        </select>
+
+    </div>
+
+    <div class="col-md-2">
+
+        <select name="pageSize"
+                class="form-select">
+
+            @if (Model.PageSize == 5)
+            {
+                <option value="5" selected>
+                    5 per page
+                </option>
+            }
+            else
+            {
+                <option value="5">
+                    5 per page
+                </option>
+            }
+
+            @if (Model.PageSize == 10)
+            {
+                <option value="10" selected>
+                    10 per page
+                </option>
+            }
+            else
+            {
+                <option value="10">
+                    10 per page
+                </option>
+            }
+
+            @if (Model.PageSize == 20)
+            {
+                <option value="20" selected>
+                    20 per page
+                </option>
+            }
+            else
+            {
+                <option value="20">
+                    20 per page
+                </option>
+            }
+
+            @if (Model.PageSize == 50)
+            {
+                <option value="50" selected>
+                    50 per page
+                </option>
+            }
+            else
+            {
+                <option value="50">
+                    50 per page
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <button type="submit"
+                class="btn btn-outline-primary">
+            Filter
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Clear
+        </a>
+
+    </div>
+
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">
+        No products were found.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm sf-table-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead>
+                        <tr>
+
+                            <th>
+                                Image
+                            </th>
+
+                            <!-- NAME -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="name"
+                                   asp-route-descending="@(
+                                   currentSort.Equals(
+                                       "name",
+                                       StringComparison.OrdinalIgnoreCase)
+                                       ? !currentDescending
+                                       : false)">
+
+                                Name
+                                @SortSymbol("name")
+
+                                </a>
+                            </th>
+
+                            <!-- MODEL -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="model"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "model",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Model
+                                @SortSymbol("model")
+
+                                </a>
+                            </th>
+
+                            <!-- SERIAL -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="serial"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "serial",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Serial Number
+                                @SortSymbol("serial")
+
+                                </a>
+                            </th>
+
+
+
+                            <!-- CATEGORY -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="category"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "category",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Category
+                                @SortSymbol("category")
+
+                                </a>
+                            </th>
+
+                            <!-- PRICE -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="price"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "price",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                Price
+                                @SortSymbol("price")
+
+                                </a>
+                            </th>
+
+                            <!-- STOCK -->
+                            <th>
+                                <a asp-action="Index"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-pageNumber="1"
+                                   asp-route-sortBy="stock"
+                                   asp-route-descending="@(
+                                                                                     currentSort.Equals(
+                                                                                         "stock",
+                                                                                         StringComparison.OrdinalIgnoreCase)
+                                                                                         ? !currentDescending
+                                                                                         : false)">
+
+                                In Stock
+                                @SortSymbol("stock")
+
+                                </a>
+                            </th>
+
+                            <th>
+                                Actions
+                            </th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    @foreach (var product in Model.Items)
+                        {
+                            <tr>
+
+                                <!-- IMAGE -->
+                                <td>
+
+                                    @if (!string.IsNullOrWhiteSpace(product.ImagePath))
+                                    {
+                                        <img src="@product.ImagePath"
+                                             alt="@product.Name"
+                                             class="rounded border"
+                                             style="
+                                                                width:65px;
+                                                                height:65px;
+                                                                object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="
+                                                            border
+                                                            rounded
+                                                            bg-light
+                                                            d-flex
+                                                            align-items-center
+                                                            justify-content-center
+                                                            text-muted"
+                                             style="
+                                                                width:65px;
+                                                                height:65px;">
+
+                                            No image
+
+                                        </div>
+                                    }
+
+                                </td>
+
+                                <!-- NAME -->
+                                <td>
+                                    @product.Name
+                                </td>
+
+                                <!-- MODEL -->
+                                <td>
+                                    @(product.Model ?? "—")
+                                </td>
+
+                                <!-- SERIAL -->
+                                <td>
+                                    @(product.SerialNumber ?? "—")
+                                </td>
+
+
+                                <!-- CATEGORY -->
+                                <td>
+                                    @product.CategoryName
+                                </td>
+
+                                <!-- PRICE -->
+                                <td>
+                                    @product.Price.ToString("0.00")
+                                </td>
+
+                                <!-- STOCK -->
+                                <td>
+
+                                    @if (product.StockQuantity == 0)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Out of Stock
+                                        </span>
+                                    }
+                                    else if (product.StockQuantity <= 5)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            @product.StockQuantity
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            @product.StockQuantity
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td class="text-nowrap">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@product.Id"
+                                       class="btn btn-sm btn-info">
+                                        Details
+                                    </a>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-warning">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-danger">
+                                            Delete
+                                        </a>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="
+                            d-flex
+                            flex-column
+                            flex-md-row
+                            justify-content-between
+                            align-items-md-center
+                            gap-3
+                            mt-3">
+
+            <div class="text-muted">
+
+                Showing page
+                @Model.CurrentPage
+                of
+                @Model.TotalPages
+                —
+                @Model.TotalItems products
+
+            </div>
+
+            <nav aria-label="Product pages">
+
+                <ul class="pagination mb-0">
+
+                    <!-- PREVIOUS -->
+                    <li class="
+                                        page-item
+                                        @(Model.HasPreviousPage
+                                                                            ? ""
+                                                                            : "disabled")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-categoryId="@ViewBag.CategoryId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@(Model.CurrentPage - 1)">
+
+                            Previous
+
+                        </a>
+
+                    </li>
+
+            @{
+                        int startPage =
+                        Math.Max(
+                        1,
+                        Model.CurrentPage - 2);
+
+                        int endPage =
+                        Math.Min(
+                        Model.TotalPages,
+                        Model.CurrentPage + 2);
+                    }
+
+                    <!-- PAGE NUMBERS -->
+                    @for (int i = startPage;
+                                i <= endPage;
+                                i++)
+                    {
+                        <li class="
+                                                    page-item
+                                                    @(i == Model.CurrentPage
+                                                                                        ? "active"
+                                                                                        : "")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-categoryId="@ViewBag.CategoryId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@i">
+
+                                @i
+
+                            </a>
+
+                        </li>
+                        }
+
+                <!-- NEXT -->
+                <li class="
+                                page-item
+                                @(Model.HasNextPage
+                                                                    ? ""
+                                                                    : "disabled")">
+
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-categoryId="@ViewBag.CategoryId"
+                   asp-route-sortBy="@currentSort"
+                   asp-route-descending="@currentDescending"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-pageNumber="@(Model.CurrentPage + 1)">
+
+                            Next
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+    }
+}
+
+@functions {
+
+    public string SortSymbol(
+        string column)
+    {
+        string currentSort =
+            ViewBag.SortBy as string
+            ?? "name";
+
+        bool descending =
+            ViewBag.Descending is bool value
+            && value;
+
+        if (!string.Equals(
+            currentSort,
+            column,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return string.Empty;
+        }
+
+        return descending
+            ? "▼"
+            : "▲";
+    }
+}

@@ -1,0 +1,30 @@
+﻿@model ServiceFlow.Business.DTOs.CustomerDto
+
+@{
+    ViewData["Title"] = "Create Customer";
+}
+
+<h1>Create Customer</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-7 col-lg-6">
+        <form asp-action="Create" method="post">
+            <partial name="_CustomerForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Create
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

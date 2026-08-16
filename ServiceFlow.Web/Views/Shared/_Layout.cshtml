@@ -1,0 +1,834 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - ServiceFlow
+    </title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/ServiceFlow.Web.styles.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    @{
+        string currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString()
+        ?? string.Empty;
+
+        string currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString()
+        ?? string.Empty;
+
+        bool IsActive(
+        string controller,
+        string action = "")
+        {
+            bool controllerMatches =
+            string.Equals(
+            currentController,
+            controller,
+            StringComparison.OrdinalIgnoreCase);
+
+            bool actionMatches =
+            string.IsNullOrWhiteSpace(action)
+            ||
+            string.Equals(
+            currentAction,
+            action,
+            StringComparison.OrdinalIgnoreCase);
+
+            return controllerMatches &&
+            actionMatches;
+        }
+    }
+
+    <div class="sf-app">
+
+        <!-- ===================================================== -->
+        <!-- MOBILE OVERLAY                                        -->
+        <!-- ===================================================== -->
+
+        <div id="sfSidebarOverlay"
+             class="sf-sidebar-overlay">
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- SIDEBAR                                               -->
+        <!-- ===================================================== -->
+
+        <aside id="sfSidebar"
+               class="sf-sidebar">
+
+            <!-- MOBILE CLOSE HEADER -->
+            <div class="sf-mobile-sidebar-head d-lg-none">
+
+                <span class="sf-mobile-sidebar-title">
+                    Navigation
+                </span>
+
+                <button type="button"
+                        id="sfSidebarClose"
+                        class="sf-sidebar-close"
+                        aria-label="Close navigation">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- BRAND                                             -->
+            <!-- ================================================= -->
+
+            <div class="sf-sidebar-brand">
+
+                <a class="sf-logo"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <span class="sf-logo-badge">
+
+                        <svg viewBox="0 0 64 64"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <defs>
+
+                                <linearGradient id="sfMarkGrad"
+                                                x1="0"
+                                                y1="0"
+                                                x2="64"
+                                                y2="64">
+
+                                    <stop offset="0"
+                                          stop-color="#0A8FA0" />
+
+                                    <stop offset="1"
+                                          stop-color="#005A58" />
+
+                                </linearGradient>
+
+                            </defs>
+
+
+                            <rect x="1"
+                                  y="1"
+                                  width="62"
+                                  height="62"
+                                  rx="18"
+                                  fill="url(#sfMarkGrad)" />
+
+
+                            <path d="
+                            M21 23
+                            c0-5 6-8 12-6.5
+                            4.5 1.1 6 4 6 6.5
+                            0 5-8 5.5-10 5.5
+                            s-10 .5-10 5.5
+                            c0 2.5 1.5 5.4 6 6.5
+                            6 1.5 12-1.5 12-6.5"
+                                  fill="none"
+                                  stroke="#F4FBFC"
+                                  stroke-width="4.6"
+                                  stroke-linecap="round" />
+
+
+                            <circle class="sf-logo-ping"
+                                    cx="43"
+                                    cy="41"
+                                    r="6.6"
+                                    fill="#FDA947" />
+
+                        </svg>
+
+                    </span>
+
+
+                    <span class="sf-brand-text">
+                        Service<strong>Flow</strong>
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- NAVIGATION                                        -->
+            <!-- ================================================= -->
+
+            <nav class="sf-nav">
+
+                <ul class="sf-nav-list">
+
+
+                    <!-- HOME -->
+                    <li>
+
+                        <a class="sf-nav-link
+                       @(IsActive("Home", "Index")
+                                                      ? "active"
+                                                      : "")"
+                           asp-controller="Home"
+                           asp-action="Index">
+
+                            <svg viewBox="0 0 20 20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.6">
+
+                                <path d="
+                                M3 9.5
+                                10 4
+                                l7 5.5
+                                V16
+                                a1 1 0 0 1-1 1
+                                h-4
+                                v-5
+                                H8
+                                v5
+                                H4
+                                a1 1 0 0 1-1-1
+                                V9.5Z"
+                                      stroke-linejoin="round" />
+
+                            </svg>
+
+                            Home
+
+                        </a>
+
+                    </li>
+
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="sf-nav-section">
+                            Workspace
+                        </li>
+
+
+                        <!-- DASHBOARD -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Dashboard")
+                                                              ? "active"
+                                                              : "")"
+                           asp-controller="Dashboard"
+                           asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <rect x="2.5"
+                                          y="2.5"
+                                          width="6.5"
+                                          height="6.5"
+                                          rx="1.4" />
+
+                                    <rect x="11"
+                                          y="2.5"
+                                          width="6.5"
+                                          height="4.2"
+                                          rx="1.4" />
+
+                                    <rect x="11"
+                                          y="9"
+                                          width="6.5"
+                                          height="8.5"
+                                          rx="1.4" />
+
+                                    <rect x="2.5"
+                                          y="11.3"
+                                          width="6.5"
+                                          height="6.2"
+                                          rx="1.4" />
+
+                                </svg>
+
+                                Dashboard
+
+                            </a>
+
+                        </li>
+                                        }
+
+
+                    <!-- ========================================= -->
+                    <!-- ADMIN + SALES                             -->
+                    <!-- ========================================= -->
+                    @if (User.IsInRole("Admin") ||
+                                        User.IsInRole("Sales"))
+                    {
+
+                        <!-- CUSTOMERS -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Customers")
+                                                              ? "active"
+                                                              : "")"
+                                                                   asp-controller="Customers"
+                                                                   asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <circle cx="7"
+                                            cy="6"
+                                            r="2.6" />
+
+                                    <path d="
+                                        M2.5 16
+                                        c0-2.8 2-4.5 4.5-4.5
+                                        s4.5 1.7 4.5 4.5"
+                                          stroke-linecap="round" />
+
+                                    <circle cx="14"
+                                            cy="7"
+                                            r="2" />
+
+                                    <path d="
+                                        M13 11.5
+                                        c2.4.1 4 1.7 4 4.5"
+                                          stroke-linecap="round" />
+
+                                </svg>
+
+                                Customers
+
+                            </a>
+
+                        </li>
+
+
+                        <!-- PRODUCTS -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Products")
+                                                              ? "active"
+                                                              : "")"
+                                                                   asp-controller="Products"
+                                                                   asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <path d="
+                                        M3 6.2
+                                        10 3
+                                        l7 3.2
+                                        v7.6
+                                        L10 17
+                                        l-7-3.2
+                                        V6.2Z"
+                                          stroke-linejoin="round" />
+
+                                    <path d="
+                                        M3 6.2
+                                        10 9.4
+                                        l7-3.2
+                                        M10 9.4V17" />
+
+                                </svg>
+
+                                Products
+
+                            </a>
+
+                        </li>
+
+
+                        <!-- SERVICE JOBS -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive(
+                                                              "ServiceJobs",
+                                                              "Index")
+                                                              ? "active"
+                                                              : "")"
+                                                                   asp-controller="ServiceJobs"
+                                                                   asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <path d="
+                                        M12.7 3.3
+                                        a3 3 0 0 0-4 4
+                                        L3.5 12.5
+                                        v3
+                                        h3
+                                        l5.2-5.2
+                                        a3 3 0 0 0 4-4
+                                        l-2 2
+                                        -1.8-.7
+                                        -.7-1.8
+                                        2-2Z"
+                                          stroke-linejoin="round" />
+
+                                </svg>
+
+                                Service Jobs
+
+                            </a>
+
+                        </li>
+
+
+                        <!-- REPORTS -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Reports")
+                                                              ? "active"
+                                                              : "")"
+                           asp-controller="Reports"
+                           asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <path d="
+                                        M4 16V9
+                                        M9 16V4
+                                        M14 16v-5"
+                                          stroke-linecap="round" />
+
+                                    <path d="M2 16h15"
+                                          stroke-linecap="round" />
+
+                                </svg>
+
+                                Reports
+
+                            </a>
+
+                        </li>
+                                        }
+
+
+                    <!-- ========================================= -->
+                    <!-- ADMIN ONLY                                -->
+                    <!-- ========================================= -->
+                    @if (User.IsInRole("Admin"))
+                    {
+
+                        <!-- CATEGORIES -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Categories")
+                                                              ? "active"
+                                                              : "")"
+                                                                   asp-controller="Categories"
+                                                                   asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <path d="
+                                        M9 3
+                                        H4
+                                        a1 1 0 0 0-1 1
+                                        v5
+                                        l8 8
+                                        6-6
+                                        -8-8Z"
+                                          stroke-linejoin="round" />
+
+                                    <circle cx="6.5"
+                                            cy="6.5"
+                                            r="1" />
+
+                                </svg>
+
+                                Categories
+
+                            </a>
+
+                        </li>
+
+
+                        <!-- USERS -->
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive("Users")
+                                                              ? "active"
+                                                              : "")"
+                           asp-controller="Users"
+                           asp-action="Index">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <circle cx="10"
+                                            cy="6"
+                                            r="2.8" />
+
+                                    <path d="
+                                        M4 17
+                                        c0-3.3 2.7-5.5 6-5.5
+                                        s6 2.2 6 5.5"
+                                          stroke-linecap="round" />
+
+                                </svg>
+
+                                Users
+
+                            </a>
+
+                        </li>
+                                        }
+
+
+                    <!-- ========================================= -->
+                    <!-- TECHNICIAN                                -->
+                    <!-- ========================================= -->
+                    @if (User.IsInRole("Technician"))
+                    {
+                        <li>
+
+                            <a class="sf-nav-link
+                               @(IsActive(
+                                                              "ServiceJobs",
+                                                              "MyJobs")
+                                                              ? "active"
+                                                              : "")"
+                           asp-controller="ServiceJobs"
+                           asp-action="MyJobs">
+
+                                <svg viewBox="0 0 20 20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <circle cx="7"
+                                            cy="6.5"
+                                            r="2.7" />
+
+                                    <path d="
+                                        M2.5 16
+                                        c0-2.8 2-4.5 4.7-4.5
+                                        S12 13.2 12 16"
+                                          stroke-linecap="round" />
+
+                                    <path d="
+                                        m13.5 10.5
+                                        1.4 1.4
+                                        2.6-2.6"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round" />
+
+                                </svg>
+
+                                My Jobs
+
+                            </a>
+
+                        </li>
+                                        }
+
+                </ul>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- ===================================================== -->
+        <!-- CONTENT                                               -->
+        <!-- ===================================================== -->
+
+        <div class="sf-content">
+
+
+            <!-- TOP BAR -->
+            <header class="sf-topbar">
+
+
+                <!-- HAMBURGER -->
+                <button type="button"
+                        id="sfSidebarToggle"
+                        class="sf-toggle d-lg-none"
+                        aria-label="Open navigation">
+
+                    <svg width="20"
+                         height="20"
+                         viewBox="0 0 20 20"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.9">
+
+                        <path d="
+                        M3 5h14
+                        M3 10h14
+                        M3 15h14"
+                              stroke-linecap="round" />
+
+                    </svg>
+
+                </button>
+
+
+                <!-- DASHBOARD BREADCRUMB -->
+                <div class="sf-topbar-title">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Dashboard"
+                           asp-action="Index"
+                           class="sf-dashboard-home-link">
+
+                            <svg viewBox="0 0 20 20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7">
+
+                                <rect x="2.5"
+                                      y="2.5"
+                                      width="6.5"
+                                      height="6.5"
+                                      rx="1.4" />
+
+                                <rect x="11"
+                                      y="2.5"
+                                      width="6.5"
+                                      height="4.2"
+                                      rx="1.4" />
+
+                                <rect x="11"
+                                      y="9"
+                                      width="6.5"
+                                      height="8.5"
+                                      rx="1.4" />
+
+                                <rect x="2.5"
+                                      y="11.3"
+                                      width="6.5"
+                                      height="6.2"
+                                      rx="1.4" />
+
+                            </svg>
+
+                            Dashboard
+
+                        </a>
+
+
+                        @if (!IsActive("Dashboard"))
+                        {
+                            <span class="sf-topbar-separator">
+                                /
+                            </span>
+
+                            <span class="sf-current-page">
+                                @ViewData["Title"]
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span>
+                            @ViewData["Title"]
+                        </span>
+                    }
+
+                </div>
+
+
+                <partial name="_LoginPartial" />
+
+            </header>
+
+
+            <!-- PAGE -->
+            <main role="main"
+                  class="sf-main">
+
+                @RenderBody()
+
+            </main>
+
+
+            <!-- FOOTER -->
+            <footer class="sf-footer">
+                &copy; 2026 ServiceFlow
+            </footer>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT                                                -->
+    <!-- ========================================================= -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js">
+    </script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true">
+    </script>
+
+
+    <!-- MOBILE SIDEBAR SCRIPT -->
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const sidebar =
+                    document.getElementById(
+                        "sfSidebar");
+
+                const toggle =
+                    document.getElementById(
+                        "sfSidebarToggle");
+
+                const closeButton =
+                    document.getElementById(
+                        "sfSidebarClose");
+
+                const overlay =
+                    document.getElementById(
+                        "sfSidebarOverlay");
+
+
+                function openSidebar() {
+
+                    if (!sidebar) {
+                        return;
+                    }
+
+                    sidebar.classList.add(
+                        "sf-sidebar-open");
+
+                    overlay?.classList.add(
+                        "sf-sidebar-overlay-open");
+
+                    document.body.classList.add(
+                        "sf-menu-open");
+                }
+
+
+                function closeSidebar() {
+
+                    if (!sidebar) {
+                        return;
+                    }
+
+                    sidebar.classList.remove(
+                        "sf-sidebar-open");
+
+                    overlay?.classList.remove(
+                        "sf-sidebar-overlay-open");
+
+                    document.body.classList.remove(
+                        "sf-menu-open");
+                }
+
+
+                toggle?.addEventListener(
+                    "click",
+                    openSidebar);
+
+
+                closeButton?.addEventListener(
+                    "click",
+                    closeSidebar);
+
+
+                overlay?.addEventListener(
+                    "click",
+                    closeSidebar);
+
+
+                document
+                    .querySelectorAll(
+                        ".sf-sidebar .sf-nav-link")
+                    .forEach(
+                        function (link) {
+
+                            link.addEventListener(
+                                "click",
+                                function () {
+
+                                    if (
+                                        window.innerWidth <
+                                        992
+                                    ) {
+                                        closeSidebar();
+                                    }
+
+                                });
+
+                        });
+
+
+                window.addEventListener(
+                    "resize",
+                    function () {
+
+                        if (
+                            window.innerWidth >=
+                            992
+                        ) {
+                            closeSidebar();
+                        }
+
+                    });
+
+            });
+
+    </script>
+
+
+    @await RenderSectionAsync(
+    "Scripts",
+        required: false)
+
+</body>
+
+</html>

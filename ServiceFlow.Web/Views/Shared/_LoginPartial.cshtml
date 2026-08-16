@@ -1,0 +1,82 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using ServiceFlow.Data.Identity
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    string displayName = User.Identity?.Name ?? "Account";
+
+    ApplicationUser? currentUser =
+        await UserManager.GetUserAsync(User);
+
+    if (currentUser != null &&
+        !string.IsNullOrWhiteSpace(currentUser.FullName))
+    {
+        displayName = currentUser.FullName;
+    }
+
+    string initial =
+        !string.IsNullOrWhiteSpace(displayName)
+            ? displayName.Substring(0, 1).ToUpper()
+            : "?";
+
+    <div class="dropdown">
+
+        <a class="sf-userchip dropdown-toggle"
+           href="#"
+           role="button"
+           id="sfUserMenu"
+           data-bs-toggle="dropdown"
+           aria-expanded="false">
+
+            <span class="sf-avatar">
+                @initial
+            </span>
+
+            <span class="sf-userchip-name">
+                @displayName
+            </span>
+
+        </a>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+            aria-labelledby="sfUserMenu">
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Manage/Index">
+
+                    Manage Account
+
+                </a>
+            </li>
+
+            <li>
+                <hr class="dropdown-divider" />
+            </li>
+
+            <li>
+
+                <form asp-area="Identity"
+                      asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action(
+                                                "Index",
+                                                "Home",
+                                                new { area = "" })">
+
+                <button type="submit"
+                        class="dropdown-item">
+                    Logout
+                </button>
+
+                </form>
+
+            </li>
+
+        </ul>
+
+    </div>
+}
