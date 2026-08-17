@@ -126,23 +126,16 @@ These credentials are required to test ServiceFlow email functionality and are i
 
 # 5. Demo Administrator Login
 
-When no custom admin seed values are configured, ServiceFlow creates this local demonstration administrator automatically:
+After running the application, use the following seeded administrator
+account to access the Admin dashboard:
 
-```text
 Email: admin@serviceflow.local
 Password: Admin123
-```
 
-Use this account to enter ServiceFlow as **Admin**.
+The account is created automatically when the application starts.
 
-Important:
-
-- `admin@serviceflow.local` is a local demo login identifier.
-- It is NOT a real mailbox.
-- Do not use it to test receipt of email.
-- Email tests should use a real email address that you can access.
-
----
+Note: These credentials are for academic/demo purposes only.
+They are not SMTP/Gmail credentials.
 
 # 6. Recommended Email Test Procedure
 

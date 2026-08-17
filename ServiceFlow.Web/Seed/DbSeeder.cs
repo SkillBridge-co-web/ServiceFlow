@@ -7,11 +7,9 @@ namespace ServiceFlow.Web.Seed
 {
     public static class DbSeeder
     {
-        public static async Task SeedAsync(
-            IServiceProvider services)
+        public static async Task SeedAsync(IServiceProvider services)
         {
-            using IServiceScope scope =
-                services.CreateScope();
+            using IServiceScope scope = services.CreateScope();
 
             ApplicationDbContext context =
                 scope.ServiceProvider
@@ -26,13 +24,14 @@ namespace ServiceFlow.Web.Seed
                     .GetRequiredService<RoleManager<IdentityRole>>();
 
             // =====================================================
-            // APPLY DATABASE MIGRATIONS
+            // 1. APPLY DATABASE MIGRATIONS
             // =====================================================
 
             await context.Database.MigrateAsync();
 
+
             // =====================================================
-            // CREATE ROLES
+            // 2. CREATE APPLICATION ROLES
             // =====================================================
 
             string[] roles =
@@ -56,8 +55,7 @@ namespace ServiceFlow.Web.Seed
                             string.Join(
                                 ", ",
                                 roleResult.Errors
-                                    .Select(error =>
-                                        error.Description));
+                                    .Select(error => error.Description));
 
                         throw new InvalidOperationException(
                             $"Could not create role {role}: {errors}");
@@ -65,15 +63,17 @@ namespace ServiceFlow.Web.Seed
                 }
             }
 
+
             // =====================================================
-            // DEMO ADMIN CREDENTIALS
+            // 3. DEFAULT DEMO ADMIN ACCOUNT
             // =====================================================
             //
-            // These credentials are intentionally included so that
-            // the application can run immediately after cloning.
+            // This account is intentionally seeded so that the
+            // instructor can log in immediately after cloning
+            // and running the project.
             //
-            // This is an academic/demo account only.
-            // It is NOT the SMTP email account.
+            // These are DEMO credentials only.
+            // They are NOT SMTP/Gmail credentials.
             // =====================================================
 
             const string adminEmail =
@@ -82,32 +82,27 @@ namespace ServiceFlow.Web.Seed
             const string adminPassword =
                 "Admin123";
 
+
             // =====================================================
-            // CREATE ADMIN
+            // 4. CREATE ADMIN IF IT DOES NOT EXIST
             // =====================================================
 
             ApplicationUser? admin =
-                await userManager.FindByEmailAsync(
-                    adminEmail);
+                await userManager.FindByEmailAsync(adminEmail);
 
             if (admin is null)
             {
                 admin = new ApplicationUser
                 {
-                    FullName =
-                        "System Administrator",
+                    FullName = "System Administrator",
 
-                    UserName =
-                        adminEmail,
+                    UserName = adminEmail,
 
-                    Email =
-                        adminEmail,
+                    Email = adminEmail,
 
-                    EmailConfirmed =
-                        true,
+                    EmailConfirmed = true,
 
-                    IsActive =
-                        true
+                    IsActive = true
                 };
 
                 IdentityResult userResult =
@@ -121,16 +116,16 @@ namespace ServiceFlow.Web.Seed
                         string.Join(
                             ", ",
                             userResult.Errors
-                                .Select(error =>
-                                    error.Description));
+                                .Select(error => error.Description));
 
                     throw new InvalidOperationException(
                         $"Could not create admin user: {errors}");
                 }
             }
 
+
             // =====================================================
-            // MAKE SURE ADMIN IS ACTIVE
+            // 5. MAKE SURE ADMIN IS ACTIVE
             // =====================================================
 
             if (!admin.IsActive)
@@ -146,16 +141,16 @@ namespace ServiceFlow.Web.Seed
                         string.Join(
                             ", ",
                             updateResult.Errors
-                                .Select(error =>
-                                    error.Description));
+                                .Select(error => error.Description));
 
                     throw new InvalidOperationException(
                         $"Could not activate admin user: {errors}");
                 }
             }
 
+
             // =====================================================
-            // ASSIGN ADMIN ROLE
+            // 6. MAKE SURE ADMIN HAS THE ADMIN ROLE
             // =====================================================
 
             if (!await userManager.IsInRoleAsync(
@@ -173,8 +168,7 @@ namespace ServiceFlow.Web.Seed
                         string.Join(
                             ", ",
                             roleResult.Errors
-                                .Select(error =>
-                                    error.Description));
+                                .Select(error => error.Description));
 
                     throw new InvalidOperationException(
                         $"Could not assign Admin role: {errors}");
